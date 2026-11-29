@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Shield, Menu, X, Sun, Moon, PhoneCall } from 'lucide-react';
 import './Navbar.css';
 

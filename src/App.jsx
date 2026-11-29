@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import PracticeAreas from './components/PracticeAreas';
@@ -6,30 +6,25 @@ import CaseStudies from './components/CaseStudies';
 import Dashboard from './components/Dashboard';
 import ContactForm from './components/ContactForm';
 import HelplinePanel from './components/HelplinePanel';
-import { Award, Briefcase, GraduationCap, Scale, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { Award, Briefcase, GraduationCap, Scale, CheckCircle2 } from 'lucide-react';
 import { safeGetItem, safeSetItem } from './utils/storage';
 import './App.css';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
-  const [theme, setTheme] = useState('light');
-  const [cookieConsent, setCookieConsent] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = safeGetItem('advocate_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    return savedTheme;
+  });
   const [showConsentBanner, setShowConsentBanner] = useState(false);
 
-  // Initialize Theme and Cookie Consent
+  // Initialize Cookie Consent banner
   useEffect(() => {
-    // Theme setup
-    const savedTheme = safeGetItem('advocate_theme') || 'light';
-    setTheme(savedTheme);
-    document.documentElement.setAttribute('data-theme', savedTheme);
-
-    // Cookie consent setup
     const consent = safeGetItem('advocate_cookie_consent');
     if (!consent) {
-      // Show consent banner after a short delay
-      setTimeout(() => setShowConsentBanner(true), 1500);
-    } else {
-      setCookieConsent(true);
+      const timer = setTimeout(() => setShowConsentBanner(true), 1500);
+      return () => clearTimeout(timer);
     }
   }, []);
 
@@ -42,7 +37,6 @@ export default function App() {
 
   const handleAcceptCookies = () => {
     safeSetItem('advocate_cookie_consent', 'accepted');
-    setCookieConsent(true);
     setShowConsentBanner(false);
   };
 

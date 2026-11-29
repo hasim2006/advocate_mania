@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Phone, Mail, MapPin, Clock, ShieldCheck, CheckCircle } from 'lucide-react';
 import { safeGetJSON, safeSetJSON } from '../utils/storage';
 import { sanitizeText, isValidIndianPhone } from '../utils/sanitize';
