@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Phone, MessageSquare, X, Send, User, ChevronUp, CheckCircle2 } from 'lucide-react';
 import { safeGetJSON, safeSetJSON } from '../utils/storage';
 import { sanitizeText, isValidIndianPhone, sanitizeForUrl } from '../utils/sanitize';
@@ -121,8 +121,8 @@ export default function HelplinePanel() {
         } else if (artNum === 370) {
           botResponse = `Article 370 formerly granted temporary special status to the state of Jammu & Kashmir. In August 2019, the President of India issued orders rendering all provisions of Article 370 inoperative, thereby integrating J&K fully with the rest of India. This was upheld by the Supreme Court of India.`;
         } else {
-          let partName = "";
-          let partTopic = "";
+          let partName;
+          let partTopic;
           if (artNum >= 1 && artNum <= 4) {
             partName = "Part I";
             partTopic = "The Union and its Territory";

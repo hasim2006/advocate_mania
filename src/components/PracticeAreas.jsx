@@ -1,4 +1,3 @@
-import React from 'react';
 import { Gavel, AlertCircle, HeartHandshake, Home, Coins, ArrowUpRight } from 'lucide-react';
 import './PracticeAreas.css';
 

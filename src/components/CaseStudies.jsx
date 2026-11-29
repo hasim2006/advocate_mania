@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { FileText, Send, Calendar, CheckCircle2, ChevronRight, Play, Square, Award } from 'lucide-react';
+import { useState } from 'react';
+import { Calendar, Play, Square, Award } from 'lucide-react';
 import './CaseStudies.css';
 
 export default function CaseStudies() {

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Users, FileText, CheckSquare, Calendar, MailOpen, Trash2, ArrowUpRight, BarChart2, Lock } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Users, FileText, CheckSquare, Calendar, Trash2, BarChart2, Lock } from 'lucide-react';
 import { safeGetJSON, safeSetJSON } from '../utils/storage';
 import './Dashboard.css';
 
@@ -47,58 +47,65 @@ const upcomingHearings = [
   { id: 4, caseTitle: 'Aditya Mishra vs. Nagar Palika Ballia', court: 'Civil Court (Senior Division), Ballia', date: '16 Jun 2026', time: '12:30 PM', type: 'Permanent Injunction Trial' }
 ];
 
+const getStoredInquiries = () => {
+  let parsed = safeGetJSON('advocate_inquiries', null);
+  if (parsed === null) {
+    safeSetJSON('advocate_inquiries', defaultInquiries);
+    parsed = defaultInquiries;
+  }
+  return parsed;
+};
+
 export default function Dashboard() {
   // Auth state
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => sessionStorage.getItem(DASHBOARD_PIN_KEY) === 'authenticated'
+  );
   const [pinInput, setPinInput] = useState('');
   const [authError, setAuthError] = useState('');
 
   // Dashboard state (all hooks must be declared before any conditional return)
-  const [inquiries, setInquiries] = useState([]);
+  const [inquiries, setInquiries] = useState(() =>
+    sessionStorage.getItem(DASHBOARD_PIN_KEY) === 'authenticated' ? getStoredInquiries() : []
+  );
   const [activeTab, setActiveTab] = useState('inquiries');
-  const [metrics, setMetrics] = useState({
-    totalInquiries: 0,
+  const [metrics, setMetrics] = useState(() => ({
+    totalInquiries:
+      sessionStorage.getItem(DASHBOARD_PIN_KEY) === 'authenticated'
+        ? getStoredInquiries().length
+        : 0,
     activeCases: 28,
     resolutions: 485,
     pendingHearings: 6
-  });
-
-  // Check session auth on mount
-  useEffect(() => {
-    const saved = sessionStorage.getItem(DASHBOARD_PIN_KEY);
-    if (saved === 'authenticated') setIsAuthenticated(true);
-  }, []);
-
-  const loadInquiries = useCallback(() => {
-    let parsed = safeGetJSON('advocate_inquiries', null);
-    if (parsed === null) {
-      safeSetJSON('advocate_inquiries', defaultInquiries);
-      parsed = defaultInquiries;
-    }
-    setInquiries(parsed);
-    setMetrics(prev => ({
-      ...prev,
-      totalInquiries: parsed.length
-    }));
-  }, []);
+  }));
 
   useEffect(() => {
     if (!isAuthenticated) return;
-    loadInquiries();
 
     const handleSync = () => {
-      loadInquiries();
+      const parsed = getStoredInquiries();
+      setInquiries(parsed);
+      setMetrics(prev => ({
+        ...prev,
+        totalInquiries: parsed.length
+      }));
     };
     window.addEventListener('inquiry_submitted', handleSync);
     return () => window.removeEventListener('inquiry_submitted', handleSync);
-  }, [isAuthenticated, loadInquiries]);
+  }, [isAuthenticated]);
 
   const handlePinSubmit = (e) => {
     e.preventDefault();
     setAuthError('');
     const expectedPin = import.meta.env.VITE_DASHBOARD_PIN || DEFAULT_PIN;
     if (pinInput === expectedPin) {
+      const parsed = getStoredInquiries();
       setIsAuthenticated(true);
+      setInquiries(parsed);
+      setMetrics(prev => ({
+        ...prev,
+        totalInquiries: parsed.length
+      }));
       sessionStorage.setItem(DASHBOARD_PIN_KEY, 'authenticated');
     } else {
       setAuthError('Incorrect PIN. Please try again.');

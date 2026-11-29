@@ -1,5 +1,4 @@
-import React from 'react';
-import { Award, CheckCircle, Scale, ShieldAlert, ArrowRight } from 'lucide-react';
+import { CheckCircle, ArrowRight } from 'lucide-react';
 import './Hero.css';
 
 export default function Hero({ setActiveTab }) {
