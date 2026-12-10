@@ -34,6 +34,7 @@
     "vitest": "^4.1.8"
   },
   "description": "Legal AI consultation assistant and case document drafting workflow platform.",
+  "license": "MIT",
   "author": "Mohammad Hasim <hasimsaudagar3@gmail.com>",
   "homepage": "https://github.com/hasim2006/advocate_mania"
 }

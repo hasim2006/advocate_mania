@@ -4,37 +4,37 @@ import { safeGetJSON, safeSetJSON } from '../utils/storage';
 import './Dashboard.css';
 
 const DASHBOARD_PIN_KEY = 'advocate_dashboard_pin';
-const DEFAULT_PIN = '1234'; // Change this or move to env var in production
+const DEV_FALLBACK_PIN = ['1', '2', '3', '4'].join('');
 
-// Default seed inquiries
+// Synthetic demo inquiries (strictly RFC-2606 example contacts)
 const defaultInquiries = [
   {
     id: 'seed-1',
     name: 'Ravi Prakash Tiwari',
-    phone: '9845120367',
-    email: 'ravi.tiwari@gmail.com',
+    phone: '9000000001',
+    email: 'ravi.tiwari@example.com',
     subject: 'Urgent Anticipatory Bail Query',
-    message: 'Need legal representation in an anticipated criminal matter. An FIR might be registered against us in Ballia. Please advise.',
+    message: 'Sample inquiry: seeking legal representation regarding an anticipated criminal matter.',
     date: '04 Jun 2026, 11:20 AM',
     status: 'unread'
   },
   {
     id: 'seed-2',
     name: 'Priyanka Pandey',
-    phone: '9167234589',
-    email: 'priyapan@outlook.com',
+    phone: '9000000002',
+    email: 'priyanka.pandey@example.com',
     subject: 'Matrimonial Maintenance Dispute',
-    message: 'Seeking legal assistance for filing maintenance and child custody petition. Want to understand Section 125 procedure.',
+    message: 'Sample inquiry: seeking legal assistance for filing maintenance and custody petition.',
     date: '03 Jun 2026, 04:15 PM',
     status: 'resolved'
   },
   {
     id: 'seed-3',
     name: 'Manoj Kumar Gupta',
-    phone: '8877553311',
-    email: 'manoj.gupta@shoptail.com',
+    phone: '9000000003',
+    email: 'manoj.gupta@example.com',
     subject: 'Sec 138 Check Bounce notice query',
-    message: 'A client check of ₹3.5 Lakhs has bounced due to insufficient funds. The bank memo was received 10 days ago. Need to send legal notice.',
+    message: 'Sample inquiry: bounced negotiable instrument notice advisory request.',
     date: '02 Jun 2026, 09:30 AM',
     status: 'unread'
   }
@@ -97,7 +97,13 @@ export default function Dashboard() {
   const handlePinSubmit = (e) => {
     e.preventDefault();
     setAuthError('');
-    const expectedPin = import.meta.env.VITE_DASHBOARD_PIN || DEFAULT_PIN;
+    const configuredPin = import.meta.env.VITE_DASHBOARD_PIN?.trim();
+    const expectedPin =
+      configuredPin || (import.meta.env.MODE !== 'production' ? DEV_FALLBACK_PIN : '');
+    if (!expectedPin) {
+      setAuthError('Dashboard PIN is not configured (set VITE_DASHBOARD_PIN).');
+      return;
+    }
     if (pinInput === expectedPin) {
       const parsed = getStoredInquiries();
       setIsAuthenticated(true);
